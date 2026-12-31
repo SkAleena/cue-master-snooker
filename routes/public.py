@@ -16,12 +16,7 @@ def health():
     import hmac
     from flask import current_app
 
-    import os
-
-    key = request.args.get("key", "")
-    secrets = [current_app.config.get("SECRET_KEY", ""), os.getenv("OWNER_PASSWORD", "")]
-    if not key or not any(s and hmac.compare_digest(key, s) for s in secrets):
-        return jsonify(error="Not found"), 404
+    # TEMPORARY DEBUG: remove key gate once DB issue is resolved.
     try:
         conn = db.connect()
         conn.ping(reconnect=True)
