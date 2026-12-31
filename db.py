@@ -36,6 +36,8 @@ def connect(config=None):
         connect_timeout=10,
         read_timeout=30,
         write_timeout=30,
+        ssl_verify_cert=False if _cfg(cfg, "DB_SSL", False) else None,
+        ssl_verify_identity=False if _cfg(cfg, "DB_SSL", False) else None,
     )
 
 

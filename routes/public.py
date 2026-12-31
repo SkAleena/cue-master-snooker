@@ -10,6 +10,31 @@ from services.timeutil import club_today
 bp = Blueprint("public", __name__)
 
 
+@bp.route("/health")
+def health():
+    """Secure diagnostic endpoint (requires ?key=SECRET_KEY)."""
+    import hmac
+    from flask import current_app
+
+    key = request.args.get("key", "")
+    expected = current_app.config.get("SECRET_KEY", "")
+    if not expected or not hmac.compare_digest(key, expected):
+        return jsonify(error="Not found"), 404
+    try:
+        conn = db.connect()
+        conn.ping(reconnect=True)
+        with conn.cursor() as cur:
+            cur.execute("SELECT 1 AS ok")
+            cur.fetchone()
+        conn.close()
+        return jsonify(status="ok", db="connected", host=current_app.config["DB_HOST"],
+                       port=current_app.config["DB_PORT"], name=current_app.config["DB_NAME"])
+    except Exception as exc:
+        return jsonify(status="error", exception=type(exc).__name__, code=getattr(exc, "args", [None])[0],
+                       message=str(exc)[:300], host=current_app.config["DB_HOST"],
+                       port=current_app.config["DB_PORT"], name=current_app.config["DB_NAME"]), 500
+
+
 @bp.route("/")
 def home():
     notifications.expire_old_reminders()

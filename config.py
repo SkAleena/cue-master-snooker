@@ -64,6 +64,7 @@ class Config:
     DB_USER = _db("DB_USER", "cue_master", "MYSQL_USER")
     DB_PASSWORD = _db("DB_PASSWORD", "", "MYSQL_PASSWORD")
     DB_CHARSET = os.getenv("DB_CHARSET", "utf8mb4")
+    DB_SSL = os.getenv("DB_SSL", "1" if os.getenv("VERCEL") else "0") == "1"
     AUTO_INIT_DB = os.getenv("AUTO_INIT_DB", "1" if os.getenv("RAILWAY_ENVIRONMENT") else "0") == "1"
 
     CLUB_NAME = os.getenv("CLUB_NAME", "Cue Master Snooker Academy")
