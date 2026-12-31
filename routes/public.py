@@ -16,9 +16,11 @@ def health():
     import hmac
     from flask import current_app
 
+    import os
+
     key = request.args.get("key", "")
-    expected = current_app.config.get("SECRET_KEY", "")
-    if not expected or not hmac.compare_digest(key, expected):
+    secrets = [current_app.config.get("SECRET_KEY", ""), os.getenv("OWNER_PASSWORD", "")]
+    if not key or not any(s and hmac.compare_digest(key, s) for s in secrets):
         return jsonify(error="Not found"), 404
     try:
         conn = db.connect()
