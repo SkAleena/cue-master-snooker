@@ -59,7 +59,7 @@ p { margin: 0 0 1rem; }
 html, body { max-width: 100%; overflow-x: hidden; }
 .hero-grid > *, .booking-layout > *, .about-grid > *, .contact-grid > *,
 .dash-grid > *, .grid-2 > *, .grid-3 > *, .grid-4 > *, .rate-banner > * { min-width: 0; }
-h1, h2, h3, p { overflow-wrap: break-word; }
+p { overflow-wrap: break-word; }
 .container { width: min(1200px, calc(100% - 2.5rem)); margin-inline: auto; }
 .section { padding: 5.5rem 0; position: relative; }
 .section-dark { background: var(--black); }
@@ -192,11 +192,11 @@ h1, h2, h3, p { overflow-wrap: break-word; }
     background-size: auto, 28px 28px;
 }
 .hero-grid {
-    display: grid; grid-template-columns: 1.08fr .92fr; gap: 3.5rem; align-items: center;
+    display: grid; grid-template-columns: 1.25fr .75fr; gap: 2.5rem; align-items: center;
     position: relative; z-index: 2;
 }
 .hero h1 {
-    font-size: clamp(3.1rem, 6.3vw, 5.5rem); line-height: 1.02; color: var(--white);
+    font-size: clamp(2.6rem, 4.2vw, 4rem); line-height: 1.05; color: var(--white);
     margin-bottom: 1.3rem; font-weight: 600;
 }
 .hero h1 em { color: var(--gold-300); font-style: italic; display: block; }
@@ -546,11 +546,12 @@ h1, h2, h3, p { overflow-wrap: break-word; }
     input, select, textarea, .form-control, .form-select { font-size: 16px !important; }
     .navbar { gap: .4rem; min-height: 70px; }
     .brand { gap: .5rem; }
-    .brand img { width: 38px; height: 38px; }
-    .brand-name { font-size: 1rem; }
-    .brand-sub { font-size: .45rem; letter-spacing: .18em; }
-    .nav-actions { gap: .4rem; flex-shrink: 0; }
-    .nav-actions .btn { padding: .45rem .6rem; font-size: .6rem; letter-spacing: .02em; }
+    .brand img { width: 34px; height: 34px; }
+    .brand-name { font-size: .92rem; }
+    .brand-sub { font-size: .42rem; letter-spacing: .16em; }
+    .nav-actions { gap: .35rem; flex-shrink: 0; }
+    .owner-word { display: none; }
+    .nav-actions .btn { padding: .42rem .55rem; font-size: .62rem; letter-spacing: .02em; }
     .nav-actions .btn i { display: none; }
     .nav-toggle { flex-shrink: 0; width: 38px; height: 38px; }
     .hero h1 { font-size: clamp(1.85rem, 7.6vw, 2.6rem); overflow-wrap: anywhere; }
