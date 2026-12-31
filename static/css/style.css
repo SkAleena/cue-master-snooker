@@ -52,6 +52,8 @@ h1, h2, h3, .display-font { font-family: var(--font-display); letter-spacing: .0
 p { margin: 0 0 1rem; }
 
 ::selection { background: var(--gold-400); color: var(--black); }
+[data-lucide] { display: inline-grid; place-items: center; width: 18px; height: 18px; flex-shrink: 0; vertical-align: -3px; }
+[data-lucide] svg { width: 100%; height: 100%; display: block; }
 
 /* ---------- Reusable layout & typography ---------- */
 .container { width: min(1200px, calc(100% - 2.5rem)); margin-inline: auto; }
