@@ -1,0 +1,96 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Slot Management{% endblock %}
+{% block page_title %}Slot Management{% endblock %}
+
+{% block content %}
+<div class="dash-panel">
+    <div class="dash-panel-head">
+        <h2>Daily Availability · {{ day.strftime('%A, %d %B %Y') }}</h2>
+        <form method="get" class="form-inline">
+            <input type="date" class="form-control" name="date" value="{{ day.isoformat() }}">
+            <button type="submit" class="btn btn-gold btn-sm">View Date</button>
+        </form>
+    </div>
+    <p class="text-muted" style="font-size:.85rem">
+        <span class="badge badge-available">{{ status.available }} Available</span>
+        <span class="badge badge-booked">{{ status.booked }} Booked</span>
+        <span class="badge badge-blocked">{{ status.blocked }} Blocked</span>
+        {% if status.closed %} · <strong class="text-gold">Club closed: {{ status.close_reason }}</strong>{% endif %}
+    </p>
+    <div class="slot-admin-grid">
+        {% for s in status.slots %}
+        <div class="slot-admin-card {{ s.state|lower }}">
+            <span class="slot-time">{{ s.label }}</span>
+            <span class="slot-meta">
+                {% if s.state == 'BOOKED' %}{{ s.customer_name }} · {{ s.booking_ref }}
+                {% elif s.state == 'BLOCKED' %}{{ s.reason }}
+                {% elif s.state == 'EXPIRED' %}Time has passed
+                {% else %}{{ s.reminder_count }} waiting alert{{ 's' if s.reminder_count != 1 else '' }}{% endif %}
+            </span>
+            {% if s.state == 'AVAILABLE' %}
+                <form method="post" action="{{ url_for('admin.slot_block') }}" class="mt-1">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="date" value="{{ day.isoformat() }}">
+                    <input type="hidden" name="hour" value="{{ s.hour }}">
+                    <input type="text" name="reason" placeholder="Block reason (optional)" class="form-control" style="padding:.3rem .5rem;font-size:.73rem;margin-bottom:.35rem">
+                    <button type="submit" class="btn btn-outline-gold btn-sm" style="padding:.3rem .65rem;font-size:.68rem">Block Slot</button>
+                </form>
+            {% elif s.state == 'BLOCKED' and not status.closed %}
+                <form method="post" action="{{ url_for('admin.slot_unblock') }}" class="mt-1">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="date" value="{{ day.isoformat() }}">
+                    <input type="hidden" name="hour" value="{{ s.hour }}">
+                    <button type="submit" class="btn btn-success btn-sm" style="padding:.3rem .65rem;font-size:.68rem">Unblock</button>
+                </form>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="dash-grid" style="grid-template-columns:1fr 1fr">
+    <div class="dash-panel">
+        <div class="dash-panel-head"><h2>Close / Reopen Entire Date</h2></div>
+        {% if status.closed %}
+            <p class="alert alert-warning">This date is closed: {{ status.close_reason }}</p>
+            <form method="post" action="{{ url_for('admin.slot_unblock') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="date" value="{{ day.isoformat() }}">
+                <input type="hidden" name="hour" value="ALL">
+                <button type="submit" class="btn btn-success">Reopen {{ day.strftime('%d %b %Y') }}</button>
+            </form>
+        {% else %}
+            <form method="post" action="{{ url_for('admin.slot_block') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="date" value="{{ day.isoformat() }}">
+                <input type="hidden" name="hour" value="ALL">
+                <div class="form-group">
+                    <label class="form-label" for="closeReason">Closure Reason</label>
+                    <input type="text" class="form-control" id="closeReason" name="reason" placeholder="e.g. Club maintenance / Holiday">
+                </div>
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Close the club for all 12 slots on {{ day.strftime('%d %b %Y') }}?');">Close Club for This Date</button>
+            </form>
+        {% endif %}
+    </div>
+    <div class="dash-panel">
+        <div class="dash-panel-head"><h2>Active Blocks on This Date</h2></div>
+        {% if blocked_rows %}
+            <div class="timeline">
+                {% for b in blocked_rows %}
+                <div class="timeline-item">
+                    <div><strong>{{ 'FULL DAY' if b.hour is none else slot_label(b.hour) }}</strong><br><span class="text-muted">{{ b.reason }}</span></div>
+                    <form method="post" action="{{ url_for('admin.slot_unblock') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="block_id" value="{{ b.id }}">
+                        <input type="hidden" name="date" value="{{ day.isoformat() }}">
+                        <button type="submit" class="btn btn-ghost btn-sm">Remove</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted">No blocks for this date.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

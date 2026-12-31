@@ -1,0 +1,76 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}{{ 'Edit Booking' if mode == 'edit' else 'Manual Booking' }}{% endblock %}
+{% block page_title %}{{ 'Edit Booking · ' + editing.booking_ref if mode == 'edit' else 'Add Manual / Walk-in Booking' }}{% endblock %}
+
+{% block content %}
+<div class="dash-grid" style="grid-template-columns:1.3fr .7fr">
+    <form method="post" class="dash-panel" id="adminBookingForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="booking_date" id="abDate" value="{{ (form_values.get('booking_date') if form_values else (editing.booking_date.isoformat() if editing and editing.booking_date else selected_date.isoformat())) }}">
+        <div id="abHoursInputs"></div>
+
+        <div class="dash-panel-head"><h2>Customer &amp; Session Details</h2></div>
+        <div class="grid-2" style="gap:1rem">
+            <div class="form-group">
+                <label class="form-label" for="abDatePicker">Booking Date *</label>
+                <input type="date" class="form-control" id="abDatePicker" value="{{ (form_values.get('booking_date') if form_values else (editing.booking_date.isoformat() if editing and editing.booking_date else selected_date.isoformat())) }}" min="{{ today.isoformat() }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="abName">Main Customer Full Name *</label>
+                <input type="text" class="form-control" id="abName" name="full_name" required maxlength="120"
+                       value="{{ form_values.get('full_name', '') if form_values else (editing.full_name if editing else '') }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="abMobile">Mobile Number *</label>
+                <input type="tel" class="form-control" id="abMobile" name="mobile" maxlength="20" placeholder="Optional"
+                       value="{{ form_values.get('mobile', '') if form_values else (editing.mobile if editing else '') }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="abPlayers">Number of Players *</label>
+                <select class="form-select" id="abPlayers">
+                    {% for n in range(1, max_players + 1) %}
+                        {% set current_n = (form_values.getlist('player_names')|length if form_values else (editing.player_names|length if editing else 2)) %}
+                        <option value="{{ n }}" {{ 'selected' if current_n == n }}>{{ n }} {{ 'Player' if n == 1 else 'Players' }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div id="abPlayerInputs"></div>
+        <div class="form-group">
+            <label class="form-label" for="abNotes">Notes (internal)</label>
+            <textarea class="form-control" id="abNotes" name="notes" rows="2" maxlength="500">{{ form_values.get('notes', '') if form_values else (editing.notes or '' if editing else '') }}</textarea>
+        </div>
+        <div class="form-check mb-2">
+            <input type="checkbox" id="abConsent" name="whatsapp_consent" value="1"
+                   {{ 'checked' if (form_values and form_values.get('whatsapp_consent')) or (editing and editing.whatsapp_consent) }}>
+            <label for="abConsent">Customer consents to WhatsApp booking/cancellation messages</label>
+        </div>
+        <button type="submit" class="btn btn-gold">{{ 'Save Changes' if mode == 'edit' else 'Create Manual Booking' }}</button>
+        <a href="{{ url_for('admin.bookings_list') }}" class="btn btn-ghost">Back to Bookings</a>
+    </form>
+
+    <div class="dash-panel">
+        <div class="dash-panel-head"><h2>Select Slots</h2></div>
+        <div id="abDayBanner" class="alert alert-info" style="padding:.55rem .8rem">Choose consecutive green slots.</div>
+        <div class="slot-admin-grid" id="abSlotsGrid"></div>
+        <div class="summary-total mt-2"><span class="text-muted">Total</span><strong id="abTotal">₹0</strong></div>
+        <p class="form-text">Rate: ₹{{ club.rate }} per hour · Payment recorded as unpaid until marked paid.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+window.CMS_ADMIN_FORM = {
+    mode: '{{ mode }}',
+    editRef: {{ (editing.booking_ref|tojson) if editing else 'null' }},
+    existingHours: {{ list(range(editing.start_hour, editing.end_hour))|tojson if editing else '[]' }},
+    date: document.getElementById('abDate').value,
+    rate: {{ club.rate }},
+    maxPlayers: {{ max_players }},
+    slotsApi: '{{ url_for("public.api_slots") }}',
+    initialNames: {{ (form_values.getlist('player_names') if form_values else (editing.player_names if editing else ['']))|tojson }},
+    primaryName: {{ (form_values.get('full_name', '') if form_values else (editing.full_name if editing else ''))|tojson }}
+};
+</script>
+{% endblock %}

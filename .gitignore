@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+backups/
+exports/
+static/images/club_logo.*
+instance/
+*.log
+.pytest_cache/

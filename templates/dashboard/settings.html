@@ -1,0 +1,44 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Settings &amp; Backup{% endblock %}
+{% block page_title %}Settings &amp; Backup{% endblock %}
+
+{% block content %}
+<div class="dash-grid" style="grid-template-columns:1fr 1fr">
+    <div class="dash-panel">
+        <div class="dash-panel-head"><h2>Club Logo</h2></div>
+        <div style="display:flex;align-items:center;gap:1rem">
+            {% if logo_url %}<img src="{{ logo_url }}" alt="Current club logo" style="width:80px;height:80px;border-radius:50%;border:2px solid var(--gold-400);object-fit:cover">{% else %}<span class="logo-fallback" style="width:80px;height:80px;font-size:2rem" aria-hidden="true">CM</span>{% endif %}
+            <div><strong class="text-gold">Logo File</strong><p class="text-muted mb-2" style="font-size:.82rem">Place your logo in <code>static/images/</code> as <code>club_logo.png</code> or <code>club_logo.jpg</code> and restart the app.</p></div>
+        </div>
+    </div>
+
+    <div class="dash-panel">
+        <div class="dash-panel-head"><h2>Change Owner Password</h2></div>
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="password">
+            <div class="form-group"><label class="form-label" for="curPwd">Current Password</label><input type="password" class="form-control" id="curPwd" name="current_password" required></div>
+            <div class="form-group"><label class="form-label" for="newPwd">New Password (min 10 chars)</label><input type="password" class="form-control" id="newPwd" name="new_password" minlength="10" required></div>
+            <div class="form-group"><label class="form-label" for="confPwd">Confirm New Password</label><input type="password" class="form-control" id="confPwd" name="confirm_password" minlength="10" required></div>
+            <button type="submit" class="btn btn-outline-gold">Update Password</button>
+        </form>
+    </div>
+</div>
+
+<div class="dash-grid" style="grid-template-columns:1fr 1fr">
+    <div class="dash-panel">
+        <div class="dash-panel-head"><h2>Database Backup</h2></div>
+        <p class="text-muted">Download a complete SQL dump of all bookings, customers, players, payments, reminders, logs and settings. Uses <code>mysqldump</code> when available, with a pure-Python fallback.</p>
+        <a href="{{ url_for('admin.backup_download') }}" class="btn btn-gold"><i data-lucide="download" style="width:16px;height:16px"></i> Download MySQL Backup (.sql)</a>
+        <p class="form-text mt-1">Backups are also saved locally in <code>backups/</code>.</p>
+    </div>
+    <div class="dash-panel">
+        <div class="dash-panel-head"><h2>System Status</h2></div>
+        <div class="summary-row"><span>Club Name</span><strong>{{ club.name }}</strong></div>
+        <div class="summary-row"><span>Club Timings</span><strong>{{ club.hours }}</strong></div>
+        <div class="summary-row"><span>Hourly Rate</span><strong>₹{{ club.rate }}</strong></div>
+        <div class="summary-row"><span>Single Table</span><strong>12 slots / day</strong></div>
+        <div class="summary-row"><span>Signed In As</span><strong>{{ session.get('admin_username') }}</strong></div>
+    </div>
+</div>
+{% endblock %}

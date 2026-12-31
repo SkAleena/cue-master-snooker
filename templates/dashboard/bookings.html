@@ -1,0 +1,95 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Booking Management{% endblock %}
+{% block page_title %}Booking Management{% endblock %}
+
+{% block content %}
+<div class="dash-panel">
+    <div class="dash-panel-head">
+        <h2>All Bookings <span class="badge badge-selected">{{ total }} records</span></h2>
+        <a href="{{ url_for('admin.booking_create') }}" class="btn btn-gold btn-sm"><i data-lucide="plus" style="width:15px;height:15px"></i> Add Manual / Walk-in Booking</a>
+    </div>
+    <form method="get" class="filter-bar">
+        <div class="form-group" style="flex:1;min-width:200px">
+            <label class="form-label" for="fq">Search</label>
+            <input type="text" class="form-control" id="fq" name="q" value="{{ filters.q }}" placeholder="Booking ID, name, phone, player">
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="fdate">Date</label>
+            <input type="date" class="form-control" id="fdate" name="date" value="{{ filters.date }}">
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="fstatus">Booking Status</label>
+            <select class="form-select" id="fstatus" name="status">
+                <option value="">All Statuses</option>
+                {% for st in ['CONFIRMED', 'COMPLETED', 'CANCELLED'] %}
+                    <option value="{{ st }}" {{ 'selected' if filters.status == st }}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="fpay">Payment</label>
+            <select class="form-select" id="fpay" name="payment_status">
+                <option value="">All Payments</option>
+                <option value="PAID" {{ 'selected' if filters.payment_status == 'PAID' }}>Paid</option>
+                <option value="UNPAID" {{ 'selected' if filters.payment_status == 'UNPAID' }}>Unpaid</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-gold btn-sm">Filter</button>
+        <a href="{{ url_for('admin.bookings_list') }}" class="btn btn-ghost btn-sm">Reset</a>
+    </form>
+
+    {% if bookings %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr><th>Booking ID</th><th>Date &amp; Time</th><th>Main Customer</th><th>Players</th><th>Amount</th><th>Status</th><th>Payment</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td><strong>{{ b.booking_ref }}</strong><small>{{ b.source }} · {{ b.duration_hours }}h</small></td>
+                    <td>{{ b.booking_date.strftime('%d %b %Y') }}<small>{{ slot_label(b.start_hour) }} – {{ hour_label(b.end_hour) }}</small></td>
+                    <td>{{ b.full_name }}<small>{{ pretty_mobile(b.mobile) }}</small></td>
+                    <td>{{ b.player_names|join(', ') }}</td>
+                    <td>₹{{ "{:,}".format(b.total_amount) }}</td>
+                    <td><span class="badge badge-{{ 'cancelled' if b.status == 'CANCELLED' else ('paid' if b.status == 'COMPLETED' else 'available') }}">{{ b.status }}</span></td>
+                    <td>
+                        <span class="badge badge-{{ 'paid' if b.payment_status == 'PAID' else 'unpaid' }}">{{ b.payment_status or 'UNPAID' }}</span>
+                        {% if b.payment_status == 'PAID' and b.paid_at %}<small>{{ b.paid_at.strftime('%d %b %Y') }}</small>{% endif %}
+                    </td>
+                    <td>
+                        <div class="table-actions">
+                            {% if b.status != 'CANCELLED' %}
+                                <a href="{{ url_for('admin.booking_edit', booking_id=b.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+                                <form method="post" action="{{ url_for('admin.booking_payment', booking_id=b.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="status" value="{{ 'UNPAID' if b.payment_status == 'PAID' else 'PAID' }}">
+                                    <input type="hidden" name="method" value="{{ 'UPI' if b.payment_status != 'PAID' else '' }}">
+                                    <input type="hidden" name="return_to" value="{{ request.full_path }}">
+                                    <button type="submit" class="btn btn-sm {{ 'btn-outline-gold' if b.payment_status == 'PAID' else 'btn-success' }}">{{ 'Mark Unpaid' if b.payment_status == 'PAID' else 'Mark Paid' }}</button>
+                                </form>
+                                <form method="post" action="{{ url_for('admin.booking_cancel', booking_id=b.id) }}" onsubmit="return confirm('Cancel {{ b.booking_ref }} and release its slot? Waiting customers will be notified.');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="reason" value="Cancelled by owner">
+                                    <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                                </form>
+                            {% else %}
+                                <span class="text-muted" style="font-size:.74rem">{{ b.cancelled_at.strftime('%d %b %H:%M') if b.cancelled_at else '' }}</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="pagination">
+        {% if page > 1 %}<a href="{{ url_for('admin.bookings_list', page=page-1, **filters) }}">← Previous</a>{% endif %}
+        <span class="current">Page {{ page }} / {{ pages }}</span>
+        {% if page < pages %}<a href="{{ url_for('admin.bookings_list', page=page+1, **filters) }}">Next →</a>{% endif %}
+    </div>
+    {% else %}
+        <p class="text-muted">No bookings match your filters.</p>
+    {% endif %}
+</div>
+{% endblock %}

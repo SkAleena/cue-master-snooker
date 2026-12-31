@@ -1,0 +1,60 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Reminders &amp; Alerts{% endblock %}
+{% block page_title %}Reminders &amp; WhatsApp Alerts{% endblock %}
+
+{% block content %}
+{% if not dev_mode %}
+    <div class="alert alert-success">WhatsApp Business Cloud API is <strong>LIVE</strong>. Messages are sent directly to customers.</div>
+{% else %}
+    <div class="alert alert-warning">Development / Simulation Mode: no real WhatsApp messages are sent. Every simulated message is logged below. See README for live API setup.</div>
+{% endif %}
+
+<div class="dash-panel">
+    <div class="dash-panel-head"><h2>Slot Reminder Requests</h2><span class="badge badge-selected">{{ reminders|length }} total</span></div>
+    {% if reminders %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Date &amp; Slot</th><th>Customer</th><th>WhatsApp</th><th>Consent</th><th>Status</th><th>Requested</th><th>Notified At</th><th>Action</th></tr></thead>
+            <tbody>
+                {% for r in reminders %}
+                <tr>
+                    <td>{{ r.booking_date.strftime('%d %b %Y') }}<small>{{ slot_label(r.hour) }}</small></td>
+                    <td>{{ r.customer_name }}</td>
+                    <td>{{ pretty_mobile(r.mobile) }}</td>
+                    <td>{{ 'Yes' if r.whatsapp_consent else 'No' }}</td>
+                    <td><span class="badge badge-{{ 'available' if r.status == 'PENDING' else ('paid' if r.status == 'NOTIFIED' else 'blocked') }}">{{ r.status }}</span></td>
+                    <td>{{ r.created_at.strftime('%d %b %H:%M') }}</td>
+                    <td>{{ r.notified_at.strftime('%d %b %H:%M') if r.notified_at else '—' }}</td>
+                    <td>
+                        {% if r.status == 'PENDING' %}
+                        <form method="post" action="{{ url_for('admin.reminder_status', reminder_id=r.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="status" value="CANCELLED">
+                            <button type="submit" class="btn btn-ghost btn-sm">Remove</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}<p class="text-muted">No reminder requests yet.</p>{% endif %}
+</div>
+
+<div class="dash-panel">
+    <div class="dash-panel-head"><h2>Notification Log</h2><span class="badge badge-selected">Last 100 messages</span></div>
+    {% if logs %}
+        {% for log in logs %}
+            <div class="log-entry {{ 'failed' if log.status == 'FAILED' }}">
+                <strong>{{ log.notification_type|replace('_', ' ')|title }}</strong>
+                · {{ log.channel }} · {{ log.status }}
+                · {{ pretty_mobile(log.recipient_mobile) }}
+                · {{ log.created_at.strftime('%d %b %Y %I:%M %p') }}
+                {% if log.error_message %}<br><span style="color:#ff9a9a">Error: {{ log.error_message }}</span>{% endif %}
+                <div class="log-msg">{{ log.message }}</div>
+            </div>
+        {% endfor %}
+    {% else %}<p class="text-muted">No notifications logged yet.</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}{{ club.name }} | Book Your Snooker Table Online{% endblock %}
+{% set active_page = 'home' %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero" id="hero">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <h1>{{ tagline_lines[0] }} <em>{{ tagline_lines[1] }}</em></h1>
+            <div class="hero-cta">
+                <a href="{{ url_for('public.booking_page') }}" class="btn btn-gold btn-lg">
+                    <i data-lucide="calendar-check-2" style="width:18px;height:18px"></i> Book Your Table
+                </a>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat"><strong>₹{{ club.rate }}</strong><span>Per Hour</span></div>
+                <div class="hero-stat"><strong>{{ club.hours }}</strong><span>Daily Timings</span></div>
+            </div>
+        </div>
+
+        <div class="table-scene" aria-hidden="true">
+            <div class="scene-glow"></div>
+            <div class="snooker-table">
+                <div class="snooker-felt">
+                    <span class="pocket tl"></span><span class="pocket tm"></span><span class="pocket tr"></span>
+                    <span class="pocket bl"></span><span class="pocket bm"></span><span class="pocket br"></span>
+                    <span class="ball red b1"></span><span class="ball red b2"></span><span class="ball red b3"></span>
+                    <span class="ball red b4"></span><span class="ball yellow b5"></span><span class="ball green b6"></span>
+                    <span class="ball brown b7"></span><span class="ball blue b8"></span><span class="ball pink b9"></span>
+                    <span class="ball black b10"></span><span class="ball white cue-ball"></span>
+                </div>
+                <div class="cue-stick"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- VISIT US -->
+<section class="section section-emerald" id="visit">
+    <div class="container">
+        <div class="contact-grid">
+            <div>
+                <h2 class="section-title">Visit <em>Us</em></h2>
+                <div class="mt-2">
+                    {% if club.owner_name %}
+                    <div class="contact-item">
+                        <div class="icon-badge"><i data-lucide="user"></i></div>
+                        <div><strong>Owner</strong><span>{{ club.owner_name }}</span></div>
+                    </div>
+                    {% endif %}
+                    <div class="contact-item">
+                        <div class="icon-badge"><i data-lucide="phone"></i></div>
+                        <div><strong>Phone</strong><a href="tel:{{ club.owner_phone or club.phone }}">{{ club.owner_phone or club.phone }}</a></div>
+                    </div>
+                    {% if club.owner_email %}
+                    <div class="contact-item">
+                        <div class="icon-badge"><i data-lucide="mail"></i></div>
+                        <div><strong>Email</strong><a href="mailto:{{ club.owner_email }}">{{ club.owner_email }}</a></div>
+                    </div>
+                    {% endif %}
+                    <div class="contact-item">
+                        <div class="icon-badge"><i data-lucide="map-pin"></i></div>
+                        <div><strong>Address</strong><span>{{ club.address }}</span></div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="icon-badge"><i data-lucide="clock"></i></div>
+                        <div><strong>Timings</strong><span>{{ club.hours }} · Open all days</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="panel">
+                <h3 class="panel-title"><i data-lucide="calendar-check-2" style="width:22px;height:22px;color:var(--gold-400)"></i> Book Your Table</h3>
+                <div class="summary-row"><span>Hourly Rate</span><strong>₹{{ club.rate }}</strong></div>
+                <div class="summary-row"><span>Slot Duration</span><strong>60 Minutes</strong></div>
+                <div class="summary-row"><span>Payment</span><strong>Collected at Club</strong></div>
+                <a href="{{ url_for('public.booking_page') }}" class="btn btn-gold btn-block mt-3">
+                    <i data-lucide="arrow-right" style="width:16px;height:16px"></i> Book Now
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

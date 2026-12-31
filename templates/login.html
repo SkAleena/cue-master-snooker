@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Owner Login | {{ club.name }}{% endblock %}
+{% block content %}
+<section class="auth-page">
+    <div class="panel auth-card">
+        <div class="auth-brand">
+            {% if logo_url %}<img src="{{ logo_url }}" alt="{{ club.name }} logo">{% else %}<span class="logo-fallback" style="width:70px;height:70px;font-size:1.8rem;margin:0 auto" aria-hidden="true">CM</span>{% endif %}
+            <span class="eyebrow" style="justify-content:center">Restricted Access</span>
+            <h1 class="display-font" style="font-size:2.2rem;color:var(--gold-100);margin:0">Owner Login</h1>
+            <p class="text-muted mb-2" style="font-size:.84rem">Sign in to manage bookings, slots, payments and reports.</p>
+        </div>
+        {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+        <form method="post" action="{{ url_for('admin.login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="{{ next }}">
+            <div class="form-group">
+                <label class="form-label" for="username">Username</label>
+                <input type="text" class="form-control" id="username" name="username" required autocomplete="username" autofocus>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn btn-gold btn-block btn-lg"><i data-lucide="lock-keyhole" style="width:16px;height:16px"></i> Sign In</button>
+        </form>
+        <p class="center mt-3"><a href="{{ url_for('public.home') }}" class="text-muted" style="font-size:.8rem">&larr; Back to Website</a></p>
+    </div>
+</section>
+{% endblock %}

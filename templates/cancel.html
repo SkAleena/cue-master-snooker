@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Booking Cancelled' if cancelled else 'Cancel Booking' }} | {{ club.name }}{% endblock %}
+{% block content %}
+<section class="auth-page">
+    <div class="panel" style="width:min(600px,100%)">
+        {% if cancelled %}
+            <div class="center mb-3">
+                <div class="icon-badge" style="width:64px;height:64px;margin:0 auto 1rem;font-size:1.8rem;background:rgba(168,43,43,.16);border-color:rgba(168,43,43,.5)">
+                    <i data-lucide="x-circle"></i>
+                </div>
+                <span class="eyebrow">Reservation Released</span>
+                <h1 class="section-title" style="font-size:2.4rem">Booking <em>Cancelled</em></h1>
+                <p class="text-muted">The slot is now available again for other players.</p>
+            </div>
+            <div class="ticket">
+                <div class="summary-row"><span>Booking ID</span><strong class="booking-ref">{{ booking.booking_ref }}</strong></div>
+                <div class="summary-row"><span>Date</span><strong>{{ booking.booking_date.strftime('%A, %d %B %Y') }}</strong></div>
+                <div class="summary-row"><span>Released Slot</span><strong>{{ slot_label(booking.start_hour) }} – {{ hour_label(booking.end_hour) }}</strong></div>
+                <div class="summary-row"><span>Customer</span><strong>{{ booking.full_name }}</strong></div>
+                <div class="summary-row"><span>Status</span><strong><span class="badge badge-cancelled">CANCELLED</span></strong></div>
+            </div>
+            <div class="alert alert-info mt-3">
+                The club owner has been notified.{% if reminders_sent %} {{ reminders_sent }} waiting customer{{ 's' if reminders_sent != 1 else '' }} notified on WhatsApp.{% endif %}
+            </div>
+            <div class="center mt-3">
+                <a href="{{ url_for('public.booking_page') }}" class="btn btn-gold">Book Another Slot</a>
+            </div>
+        {% else %}
+            <span class="eyebrow">Private Cancellation Link</span>
+            <h1 class="section-title" style="font-size:2.3rem">Cancel <em>Your Booking?</em></h1>
+            {% if not allowed %}
+                <div class="alert alert-danger">{{ reason }}</div>
+            {% else %}
+                <p class="text-muted">Please review your reservation before cancelling. Once cancelled, the slot is immediately released and cannot be undone.</p>
+            {% endif %}
+            <div class="ticket mb-2">
+                <div class="summary-row"><span>Booking ID</span><strong class="booking-ref">{{ booking.booking_ref }}</strong></div>
+                <div class="summary-row"><span>Date</span><strong>{{ booking.booking_date.strftime('%A, %d %B %Y') }}</strong></div>
+                <div class="summary-row"><span>Time</span><strong>{{ slot_label(booking.start_hour) }} – {{ hour_label(booking.end_hour) }}</strong></div>
+                <div class="summary-row"><span>Customer</span><strong>{{ booking.full_name }}</strong></div>
+                <div class="summary-row"><span>Total Amount</span><strong>₹{{ "{:,}".format(booking.total_amount) }}</strong></div>
+            </div>
+            {% if allowed %}
+                <form method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="form-group">
+                        <label class="form-label" for="cancelReason">Reason (optional)</label>
+                        <input type="text" class="form-control" id="cancelReason" name="reason" maxlength="255" placeholder="Let us know why you're cancelling">
+                    </div>
+                    <div style="display:flex;gap:.8rem;flex-wrap:wrap">
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to cancel this booking? The slot will be released immediately.');">
+                            <i data-lucide="trash-2" style="width:16px;height:16px"></i> Yes, Cancel Booking
+                        </button>
+                        <a href="{{ url_for('public.home') }}" class="btn btn-ghost">Keep Booking</a>
+                    </div>
+                </form>
+            {% else %}
+                <a href="{{ url_for('public.booking_page') }}" class="btn btn-gold mt-2">Browse Available Slots</a>
+            {% endif %}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

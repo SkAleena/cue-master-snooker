@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="description" content="{{ club.name }} - Reserve our premium snooker table online. Open daily {{ club.hours }} at ₹{{ club.rate }} per hour.">
+    <title>{% block title %}{{ club.name }}{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="topbar">
+        <span><i class="fa-solid fa-clock" data-lucide="clock"></i> Open Daily {{ club.hours }}</span>
+        <span class="dot">•</span>
+        <span>₹{{ club.rate }} / Hour</span>
+        <span class="dot">•</span>
+        <span>One Premium Full-Size Snooker Table</span>
+    </div>
+
+    <header class="site-header" id="siteHeader">
+        <div class="container navbar">
+            <a class="brand" href="{{ url_for('public.home') }}" aria-label="{{ club.name }} homepage">
+                {% if logo_url %}<img src="{{ logo_url }}" alt="{{ club.name }} logo">{% else %}<span class="logo-fallback" aria-hidden="true">CM</span>{% endif %}
+                <span class="brand-text">
+                    <span class="brand-name">Cue Master</span>
+                    <span class="brand-sub">Snooker Academy</span>
+                </span>
+            </a>
+
+            <nav aria-label="Main navigation">
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="{{ url_for('public.home') }}" class="{{ 'active' if active_page == 'home' }}">Home</a></li>
+                    <li><a href="{{ url_for('public.booking_page') }}" class="{{ 'active' if active_page == 'booking' }}">Book a Table</a></li>
+                    <li><a href="{{ url_for('public.home', _anchor='visit') }}">Visit Us</a></li>
+                </ul>
+            </nav>
+
+            <div class="nav-actions">
+                <a href="{{ url_for('admin.login') }}" class="btn btn-outline-gold btn-sm">
+                    <i data-lucide="lock-keyhole" style="width:15px;height:15px"></i> Owner Login
+                </a>
+                <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+                    <i data-lucide="menu" style="width:20px;height:20px"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container mt-2" id="flashContainer">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }}" role="alert">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main>{% block content %}{% endblock %}</main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <a class="brand" href="{{ url_for('public.home') }}">
+                        {% if logo_url %}<img src="{{ logo_url }}" alt="{{ club.name }} logo" style="width:46px;height:46px">{% else %}<span class="logo-fallback" style="width:46px;height:46px;font-size:1.1rem" aria-hidden="true">CM</span>{% endif %}
+                        <span class="brand-text">
+                            <span class="brand-name" style="font-size:1.25rem">Cue Master</span>
+                            <span class="brand-sub">Snooker Academy</span>
+                        </span>
+                    </a>
+                </div>
+                <div>
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="{{ url_for('public.home') }}">Home</a></li>
+                        <li><a href="{{ url_for('public.booking_page') }}">Book a Table</a></li>
+                        <li><a href="{{ url_for('public.home', _anchor='visit') }}">Visit Us</a></li>
+                        <li><a href="{{ url_for('admin.login') }}">Owner Login</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Visit Us</h4>
+                    <ul>
+                        {% if club.owner_name %}<li>{{ club.owner_name }}</li>{% endif %}
+                        <li>{{ club.address }}</li>
+                        <li><a href="tel:{{ club.owner_phone or club.phone }}">{{ club.owner_phone or club.phone }}</a></li>
+                        <li class="text-gold">Open {{ club.hours }} · Every Day</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; {{ now.year }} {{ club.name }}. All rights reserved.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

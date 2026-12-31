@@ -1,0 +1,108 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Overview{% endblock %}
+{% block page_title %}Club Overview{% endblock %}
+
+{% block content %}
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-label">Today's Bookings</div>
+        <div class="stat-value">{{ data.today_count }}</div>
+        <div class="stat-sub">{{ data.day_status.available }} of 12 hours still open</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Today's Expected Collection</div>
+        <div class="stat-value">₹{{ "{:,}".format(data.expected_today) }}</div>
+        <div class="stat-sub">Confirmed &amp; completed sessions</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Actual Payments Received Today</div>
+        <div class="stat-value">₹{{ "{:,}".format(data.collected_today) }}</div>
+        <div class="stat-sub">Marked paid by the owner</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Monthly Earnings</div>
+        <div class="stat-value">₹{{ "{:,}".format(data.monthly_earnings) }}</div>
+        <div class="stat-sub">Payments marked paid this month</div>
+    </div>
+</div>
+
+<div class="dash-grid">
+    <div>
+        <div class="dash-panel">
+            <div class="dash-panel-head">
+                <h2>Today's Bookings · {{ data.today.strftime('%A, %d %B %Y') }}</h2>
+                <a href="{{ url_for('admin.bookings_list', date=data.today.isoformat()) }}" class="btn btn-outline-gold btn-sm">View All</a>
+            </div>
+            {% if data.today_bookings %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>Booking ID</th><th>Slot</th><th>Customer</th><th>Players</th><th>Amount</th><th>Status / Payment</th></tr></thead>
+                        <tbody>
+                            {% for b in data.today_bookings %}
+                            <tr>
+                                <td><strong>{{ b.booking_ref }}</strong><small>{{ b.source }}</small></td>
+                                <td>{{ slot_label(b.start_hour) }} – {{ hour_label(b.end_hour) }}</td>
+                                <td>{{ b.full_name }}<small>{{ pretty_mobile(b.mobile) }}</small></td>
+                                <td>{{ b.player_names|join(', ') }}</td>
+                                <td>₹{{ "{:,}".format(b.total_amount) }}</td>
+                                <td>
+                                    <span class="badge badge-{{ 'cancelled' if b.status == 'CANCELLED' else 'available' }}">{{ b.status }}</span>
+                                    {% if b.status != 'CANCELLED' %}
+                                        <span class="badge badge-{{ 'paid' if b.payment_status == 'PAID' else 'unpaid' }}">{{ b.payment_status or 'UNPAID' }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted">No bookings scheduled for today yet.</p>
+            {% endif %}
+        </div>
+
+        <div class="dash-panel">
+            <div class="dash-panel-head">
+                <h2>Upcoming Bookings</h2>
+                <span class="badge badge-selected">{{ data.upcoming_count }} upcoming</span>
+            </div>
+            {% if data.upcoming %}
+                <div class="timeline">
+                    {% for b in data.upcoming %}
+                    <div class="timeline-item">
+                        <div><strong>{{ b.booking_date.strftime('%a, %d %b') }} · {{ slot_label(b.start_hour) }}</strong><br><span class="text-muted">{{ b.full_name }} · {{ b.booking_ref }}</span></div>
+                        <div>₹{{ "{:,}".format(b.total_amount) }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted">No upcoming bookings.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div>
+        <div class="dash-panel">
+            <div class="dash-panel-head"><h2>Today's 12 Slots</h2><a href="{{ url_for('admin.slots_manage') }}" class="btn btn-ghost btn-sm">Manage</a></div>
+            <div style="display:grid;gap:.45rem">
+                {% for s in data.day_status.slots %}
+                <div class="timeline-item" style="margin:0">
+                    <span>{{ s.label }}</span>
+                    <span class="badge badge-{{ 'available' if s.state == 'AVAILABLE' else ('booked' if s.state == 'BOOKED' else 'blocked') }}">{{ 'PASSED' if s.state == 'EXPIRED' else s.state }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="dash-panel">
+            <div class="dash-panel-head"><h2>Revenue Snapshot</h2></div>
+            <div class="summary-row"><span>Collected Today</span><strong>₹{{ "{:,}".format(data.revenue.today) }}</strong></div>
+            <div class="summary-row"><span>Collected This Week</span><strong>₹{{ "{:,}".format(data.revenue.week) }}</strong></div>
+            <div class="summary-row"><span>Collected This Month</span><strong>₹{{ "{:,}".format(data.revenue.month) }}</strong></div>
+            <div class="summary-row"><span>Expected (To Date)</span><strong>₹{{ "{:,}".format(data.revenue.month_expected) }}</strong></div>
+            <a href="{{ url_for('admin.reports_view') }}" class="btn btn-outline-gold btn-block btn-sm mt-2">Open Reports</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
