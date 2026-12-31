@@ -27,9 +27,12 @@ def health():
         return jsonify(status="ok", db="connected", host=current_app.config["DB_HOST"],
                        port=current_app.config["DB_PORT"], name=current_app.config["DB_NAME"])
     except Exception as exc:
+        import os
+
         return jsonify(status="error", exception=type(exc).__name__, code=getattr(exc, "args", [None])[0],
                        message=str(exc)[:300], host=current_app.config["DB_HOST"],
-                       port=current_app.config["DB_PORT"], name=current_app.config["DB_NAME"]), 500
+                       port=current_app.config["DB_PORT"], name=current_app.config["DB_NAME"],
+                       env_present=[k for k in ("MYSQL_URL", "DATABASE_URL", "DB_HOST", "MYSQL_HOST", "DB_USER", "MYSQL_USER") if os.getenv(k)]), 500
 
 
 @bp.route("/")
