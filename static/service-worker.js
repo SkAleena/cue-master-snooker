@@ -24,7 +24,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   // Let all API and POST requests go directly to network (no cache)
   if (event.request.method !== "GET" || url.pathname.startsWith("/owner/") || url.pathname.startsWith("/api/") || url.pathname.startsWith("/booking")) {
-    return fetch(event.request);
+    event.respondWith(fetch(event.request));
+    return;
   }
   event.respondWith(
     caches.match(event.request).then((cached) => cached || fetch(event.request))
