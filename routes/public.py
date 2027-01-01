@@ -128,13 +128,17 @@ def api_reminder():
 @bp.route("/service-worker.js")
 def service_worker():
     """Serve the service worker from root scope so it can control all pages."""
-    from flask import send_file
+    from flask import current_app
     import os
 
-    sw_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                           "static", "service-worker.js")
-    return send_file(sw_path, mimetype="application/javascript",
-                     headers={"Service-Worker-Allowed": "/"})
+    sw_path = os.path.join(current_app.root_path, "static", "service-worker.js")
+    try:
+        with open(sw_path, "r", encoding="utf-8") as f:
+            content = f.read()
+    except FileNotFoundError:
+        return "/* service worker not found */", 404, {"Content-Type": "application/javascript"}
+    return content, 200, {"Content-Type": "application/javascript",
+                          "Service-Worker-Allowed": "/"}
 
 
 @bp.route("/cancel/<booking_ref>/<token>", methods=["GET", "POST"])
