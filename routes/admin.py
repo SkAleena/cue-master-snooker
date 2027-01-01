@@ -36,6 +36,7 @@ def login():
         else:
             username = (request.form.get("username") or "").strip()
             password = request.form.get("password") or ""
+            remember = request.form.get("remember") in ("1", "on", "true", "yes")
             admin = db.query_one("SELECT * FROM admin WHERE username = %s AND is_active = 1", (username,))
             if admin and verify_password(admin["password_hash"], password):
                 clear_login_failures(ip)
@@ -44,6 +45,8 @@ def login():
                 session["admin_username"] = admin["username"]
                 session["admin_name"] = admin["full_name"]
                 session["admin_role"] = admin["role"]
+                if remember:
+                    session.permanent = True
                 db.execute("UPDATE admin SET last_login_at = %s WHERE id = %s", (datetime.now(), admin["id"]))
                 db.get_db().commit()
                 return redirect(_safe_next(request.form.get("next", "")))

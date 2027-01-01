@@ -156,6 +156,12 @@ def create_booking(data: dict, source: str = "online", admin_id=None, max_player
     booking = get_booking_by_id(booking_id)
     booking["cancel_token"] = raw_token
     booking["whatsapp_consent"] = payload["consent"]
+    try:
+        from services import notifications
+
+        notifications.notify_owner_booking(booking)
+    except Exception:
+        current_app.logger.exception("Owner booking notification failed.")
     return booking
 
 

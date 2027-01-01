@@ -97,6 +97,39 @@ def send_whatsapp(recipient_mobile: str, message: str, notification_type: str,
     return status in ("SENT", "SIMULATED")
 
 
+def owner_booking_message(booking: dict) -> str:
+    cfg = current_app.config
+    date_str = booking["booking_date"].strftime("%a, %d %b %Y") if hasattr(booking["booking_date"], "strftime") else str(booking["booking_date"])
+    time_str = f"{hour_label(int(booking['start_hour']))} – {hour_label(int(booking['end_hour']))}"
+    players = ", ".join(booking.get("player_names", []))
+    return (
+        f"🎱 *New Booking at {cfg['CLUB_NAME']}*\n\n"
+        f"Booking ID: *{booking['booking_ref']}*\n"
+        f"Date: {date_str}\n"
+        f"Time: {time_str}\n"
+        f"Duration: {booking['duration_hours']} hour(s)\n"
+        f"Players: {players}\n"
+        f"Total: ₹{int(booking['total_amount']):,} (pay at club)\n"
+        f"Main Customer: {booking['full_name']}\n"
+        f"Booked online at {booking.get('created_at', club_now().strftime('%d %b %Y %I:%M %p'))}"
+    )
+
+
+def notify_owner_booking(booking: dict) -> bool:
+    """Notify the club owner on WhatsApp when a customer books (dev mode logs it)."""
+    if not is_enabled():
+        return False
+    cfg = current_app.config
+    owner_number = cfg["OWNER_WHATSAPP_NUMBER"] or ""
+    if not owner_number:
+        current_app.logger.warning("OWNER_WHATSAPP_NUMBER not set; skipping owner booking notification.")
+        return False
+    return send_whatsapp(
+        owner_number, owner_booking_message(booking), "BOOKING_CONFIRMATION",
+        recipient_name="Club Owner", booking_id=booking.get("id"),
+    )
+
+
 def booking_confirmation_message(booking: dict) -> str:
     cfg = current_app.config
     date_str = booking["booking_date"].strftime("%a, %d %b %Y") if hasattr(booking["booking_date"], "strftime") else str(booking["booking_date"])

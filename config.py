@@ -52,7 +52,7 @@ class Config:
     SECRET_KEY_FROM_ENV = bool(os.getenv("SECRET_KEY"))
     DEBUG = os.getenv("FLASK_DEBUG", "1") == "1"
     ENV = os.getenv("FLASK_ENV", "development")
-    PERMANENT_SESSION_LIFETIME = timedelta(hours=12)
+    PERMANENT_SESSION_LIFETIME = timedelta(days=30)
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = os.getenv("FLASK_ENV") == "production"

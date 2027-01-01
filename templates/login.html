@@ -21,6 +21,10 @@
                 <label class="form-label" for="password">Password</label>
                 <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password">
             </div>
+            <div class="form-check mb-2">
+                <input type="checkbox" id="remember" name="remember" value="1">
+                <label for="remember">Remember me (stay signed in for 30 days)</label>
+            </div>
             <button type="submit" class="btn btn-gold btn-block btn-lg"><i data-lucide="lock-keyhole" style="width:16px;height:16px"></i> Sign In</button>
         </form>
         <p class="center mt-3"><a href="{{ url_for('public.home') }}" class="text-muted" style="font-size:.8rem">&larr; Back to Website</a></p>
