@@ -12,32 +12,39 @@
   const btn = document.getElementById('enablePushBtn');
   const status = document.getElementById('pushStatus');
 
-  if (!btn) return; // Not on push page
+  if (!btn) return;
 
-  // If push not enabled at all, hide button.
   if (!pushEnabled || !vapidAvailable) {
     btn.style.display = 'none';
     return;
   }
 
-  // Check for an existing subscription.
   let registration = null;
 
   async function init() {
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    if (!('serviceWorker' in navigator)) {
       btn.disabled = true;
-      btn.textContent = 'Push not supported in this browser';
+      btn.textContent = 'Service Worker not supported';
+      showStatus('Your browser does not support service workers.', 'danger');
+      return;
+    }
+    if (!('PushManager' in window)) {
+      btn.disabled = true;
+      btn.textContent = 'Push not supported';
+      showStatus('Your browser does not support Push API.', 'danger');
       return;
     }
 
     try {
-      registration = await navigator.serviceWorker.register('/static/service-worker.js', {
+      registration = await navigator.serviceWorker.register('/service-worker.js', {
         scope: '/',
       });
+      console.log('Service worker registered:', registration);
     } catch (err) {
       console.error('Service worker registration failed:', err);
       btn.disabled = true;
       btn.textContent = 'Service worker failed';
+      showStatus('Service worker failed: ' + err.message, 'danger');
       return;
     }
 
@@ -47,7 +54,7 @@
       btn.textContent = 'Notifications enabled';
       btn.classList.add('btn-outline-gold');
       btn.classList.remove('btn-gold');
-      showStatus('Notifications are already enabled on this device.', 'success');
+      showStatus('Notifications already enabled on this device.', 'success');
     }
   }
 
@@ -65,7 +72,10 @@
   }
 
   async function subscribe() {
-    if (!registration) return;
+    if (!registration) {
+      showStatus('Service worker not ready. Refresh and try again.', 'danger');
+      return;
+    }
     btn.disabled = true;
     btn.textContent = 'Subscribing...';
 
@@ -93,6 +103,8 @@
         }),
       });
 
+      const result = await resp.json();
+
       if (resp.ok) {
         btn.disabled = true;
         btn.textContent = 'Notifications enabled';
@@ -100,8 +112,7 @@
         btn.classList.remove('btn-gold');
         showStatus('Push notifications enabled on this device.', 'success');
       } else {
-        const err = await resp.json();
-        showStatus('Failed to save subscription: ' + (err.error || 'unknown error'), 'danger');
+        showStatus('Failed to save: ' + (result.error || 'unknown error'), 'danger');
         btn.disabled = false;
         btn.textContent = 'Enable Notifications on This Device';
       }

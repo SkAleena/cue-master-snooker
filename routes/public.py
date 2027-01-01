@@ -129,7 +129,11 @@ def api_reminder():
 def service_worker():
     """Serve the service worker from root scope so it can control all pages."""
     from flask import send_file
-    return send_file("static/service-worker.js", mimetype="application/javascript",
+    import os
+
+    sw_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                           "static", "service-worker.js")
+    return send_file(sw_path, mimetype="application/javascript",
                      headers={"Service-Worker-Allowed": "/"})
 
 
