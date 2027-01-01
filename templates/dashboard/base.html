@@ -26,6 +26,7 @@
             <a href="{{ url_for('admin.payments') }}" class="{{ 'active' if active_page == 'payments' }}"><i data-lucide="banknote"></i> Payment Management</a>
             <a href="{{ url_for('admin.reports_view') }}" class="{{ 'active' if active_page == 'reports' }}"><i data-lucide="chart-bar"></i> Reports &amp; Export</a>
             <a href="{{ url_for('admin.settings') }}" class="{{ 'active' if active_page == 'settings' }}"><i data-lucide="settings"></i> Settings &amp; Backup</a>
+            <a href="{{ url_for('admin.push_subscriptions') }}" class="{{ 'active' if active_page == 'push' }}"><i data-lucide="bell"></i> Push Notifications</a>
         </nav>
         <div class="dash-sidebar-footer">
             <strong>{{ session.get('admin_name', 'Owner') }}</strong>
@@ -64,6 +65,12 @@
 <script src="{{ url_for('static', filename='js/icons.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/service-worker.js', { scope: '/' })
+      .catch((err) => console.warn('Service worker registration failed:', err));
+  }
+</script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

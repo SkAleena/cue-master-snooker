@@ -94,6 +94,12 @@ class Config:
 
     WHATSAPP_ENABLED = os.getenv("WHATSAPP_ENABLED", "0") == "1"
     WHATSAPP_MODE = os.getenv("WHATSAPP_MODE", "development").lower()
+
+    # VAPID keys for Web Push notifications
+    VAPID_PUBLIC_KEY = os.getenv("VAPID_PUBLIC_KEY", "")
+    VAPID_PRIVATE_KEY = os.getenv("VAPID_PRIVATE_KEY", "")
+    VAPID_SUBJECT = os.getenv("VAPID_SUBJECT", "mailto:owner@" + CLUB_NAME.lower().replace(" ", ""))
+    PUSH_ENABLED = os.getenv("PUSH_ENABLED", "0") == "1"
     WHATSAPP_ACCESS_TOKEN = os.getenv("WHATSAPP_ACCESS_TOKEN", "")
     WHATSAPP_PHONE_NUMBER_ID = os.getenv("WHATSAPP_PHONE_NUMBER_ID", "")
     WHATSAPP_API_VERSION = os.getenv("WHATSAPP_API_VERSION", "v21.0")

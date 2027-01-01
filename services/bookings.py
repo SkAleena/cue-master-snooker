@@ -161,7 +161,13 @@ def create_booking(data: dict, source: str = "online", admin_id=None, max_player
 
         notifications.notify_owner_booking(booking)
     except Exception:
-        current_app.logger.exception("Owner booking notification failed.")
+        current_app.logger.exception("Owner WhatsApp notification failed.")
+    try:
+        from services import push as push_svc
+
+        push_svc.notify_owner_booking(booking)
+    except Exception:
+        current_app.logger.exception("Owner push notification failed.")
     return booking
 
 
@@ -245,6 +251,12 @@ def cancel_booking(booking_ref: str, raw_token: str = None, admin_id=None,
     notifications.notify_cancellation(full)
     reminded = notifications.dispatch_slot_reminders(full["booking_date"], released_hours)
     full["reminders_sent"] = reminded
+    try:
+        from services import push as push_svc
+
+        push_svc.notify_owner_cancellation(full)
+    except Exception:
+        current_app.logger.exception("Owner push cancellation notification failed.")
     return full
 
 
@@ -310,7 +322,14 @@ def update_booking(booking_id: int, data: dict, admin_id=None) -> dict:
                     (booking_id, order, name),
                 )
             cur.execute("UPDATE payments SET amount = %s WHERE booking_id = %s", (amount, booking_id))
-    return get_booking_by_id(booking_id)
+    updated = get_booking_by_id(booking_id)
+    try:
+        from services import push as push_svc
+
+        push_svc.notify_owner_modification(updated)
+    except Exception:
+        current_app.logger.exception("Owner push modification notification failed.")
+    return updated
 
 
 def current_app_max_players() -> int:

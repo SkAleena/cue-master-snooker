@@ -184,6 +184,27 @@ CREATE TABLE IF NOT EXISTS `blocked_slots` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- ---------------------------------------------------------------------------
+-- 8. push_subscriptions - owner browser push notification subscriptions
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `push_subscriptions` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `admin_id` INT UNSIGNED NOT NULL,
+  `endpoint` TEXT NOT NULL,
+  `p256dh` TEXT NOT NULL,
+  `auth` TEXT NOT NULL,
+  `user_agent` VARCHAR(255) NULL,
+  `device_name` VARCHAR(100) NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_push_admin` (`admin_id`),
+  KEY `idx_push_active` (`is_active`),
+  CONSTRAINT `fk_push_admin` FOREIGN KEY (`admin_id`)
+    REFERENCES `admin` (`id`) ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- ---------------------------------------------------------------------------
 -- 8. notification_logs - audit trail of every WhatsApp / simulated message
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `notification_logs` (
@@ -195,7 +216,11 @@ CREATE TABLE IF NOT EXISTS `notification_logs` (
     'BOOKING_CANCELLATION',
     'CANCELLATION_OWNER_ALERT',
     'SLOT_AVAILABLE_REMINDER',
-    'PAYMENT_CONFIRMATION'
+    'PAYMENT_CONFIRMATION',
+    'PUSH_BOOKING',
+    'PUSH_CANCELLATION',
+    'PUSH_MODIFICATION',
+    'PUSH_TEST'
   ) NOT NULL,
   `channel` ENUM('WHATSAPP', 'DEV_SIMULATION') NOT NULL,
   `recipient_name` VARCHAR(120) NULL,

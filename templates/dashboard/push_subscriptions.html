@@ -1,0 +1,80 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Push Notifications{% endblock %}
+{% block page_title %}Push Notifications{% endblock %}
+
+{% block content %}
+<div class="dash-panel">
+    <div class="dash-panel-head">
+        <h2>Browser Push Notifications</h2>
+    </div>
+
+    {% if not push_enabled %}
+    <div class="alert alert-warning">
+        Push notifications are <strong>disabled</strong>. Set <code>PUSH_ENABLED=1</code> in <code>.env</code> and restart the app to enable them.
+    </div>
+    {% elif not vapid_available %}
+    <div class="alert alert-danger">
+        VAPID keys are not configured. Generate them and add <code>VAPID_PUBLIC_KEY</code> and <code>VAPID_PRIVATE_KEY</code> to <code>.env</code>, then restart.
+        <br><small>Run:</small><br>
+        <code>python -c "from py_vapid import Vapid; v=Vapid(); print('PUBLIC=',v.public_key); print('PRIVATE=',v.private_key)"</code>
+    </div>
+    {% else %}
+    <div style="display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-bottom:1.2rem">
+        <button id="enablePushBtn" class="btn btn-gold">
+            <i data-lucide="bell"></i> Enable Notifications on This Device
+        </button>
+        <a href="{{ url_for('admin.push_test') }}" class="btn btn-outline-gold btn-sm"
+           onclick="return confirm('Send a test push notification to all registered devices?');">
+            <i data-lucide="bell-ring"></i> Send Test
+        </a>
+        <span class="badge badge-selected">{{ subscriptions|length }} device{{ 's' if subscriptions|length != 1 else '' }}</span>
+    </div>
+
+    <div id="pushStatus" class="alert alert-info" style="display:none"></div>
+
+    <div class="dash-panel">
+        <div class="dash-panel-head"><h2>Registered Devices</h2></div>
+        {% if subscriptions %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Device</th><th>User Agent</th><th>Subscribed</th><th>Updated</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for s in subscriptions %}
+                    <tr>
+                        <td>{{ s.device_name or 'Unnamed device' }}</td>
+                        <td><small>{{ s.user_agent or '—' }}</small></td>
+                        <td>{{ s.created_at.strftime('%d %b %Y') }}</td>
+                        <td><small>{{ s.updated_at.strftime('%d %b %Y %H:%M') }}</small></td>
+                        <td>
+                            <form method="post" action="{{ url_for('admin.push_unsubscribe', sub_id=s.id) }}" style="display:inline"
+                                  onsubmit="return confirm('Remove this device from push notifications?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No devices registered yet. Click "Enable Notifications on This Device" above.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/push.js') }}" defer></script>
+<script>
+window.PUSH_CONFIG = {
+    subscribeUrl: '{{ url_for("admin.push_subscribe") }}',
+    vapidPublicKey: '{{ vapid_public_key if vapid_public_key else "" }}',
+    pushEnabled: {{ 'true' if push_enabled else 'false' }},
+    vapidAvailable: {{ 'true' if vapid_available else 'false' }},
+};
+</script>
+{% endblock %}

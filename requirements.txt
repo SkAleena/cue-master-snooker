@@ -7,3 +7,5 @@ openpyxl>=3.1,<4.0
 reportlab>=4.0,<5.0
 tzdata>=2024.1
 gunicorn>=22.0,<24.0
+pywebpush>=2.5,<3.0
+py-vapid>=1.9,<2.0

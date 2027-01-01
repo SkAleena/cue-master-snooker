@@ -45,6 +45,10 @@ The app is already configured for Railway:
    OWNER_EMAIL=
    HOURLY_RATE_INR=300
    WHATSAPP_ENABLED=0
+   PUSH_ENABLED=1
+   VAPID_PUBLIC_KEY=<from-py_vapid>
+   VAPID_PRIVATE_KEY=<from-py_vapid>
+   VAPID_SUBJECT=mailto:owner@yourdomain.com
    AUTO_INIT_DB=1
    BASE_URL=https://your-project.up.railway.app
    ```

@@ -125,6 +125,14 @@ def api_reminder():
     return jsonify(message="You're on the list! We'll message you on WhatsApp if this slot becomes available."), 201
 
 
+@bp.route("/service-worker.js")
+def service_worker():
+    """Serve the service worker from root scope so it can control all pages."""
+    from flask import send_file
+    return send_file("static/service-worker.js", mimetype="application/javascript",
+                     headers={"Service-Worker-Allowed": "/"})
+
+
 @bp.route("/cancel/<booking_ref>/<token>", methods=["GET", "POST"])
 def cancel_booking_page(booking_ref, token):
     booking = bookings.get_booking_by_ref(booking_ref)

@@ -252,7 +252,57 @@ mysql -u root -p cue_master_snooker < backups\cue_master_backup_YYYYMMDD_HHMMSS.
 
 ---
 
-## 11. Security notes
+## 11. Browser Push Notifications (Owner)
+
+Cue Master can send real-time browser push notifications to the owner's devices
+when a customer books, cancels, or modifies a table. WhatsApp is not used.
+
+### Enable push notifications
+
+1. Generate VAPID keys (required by the Web Push standard):
+   ```bat
+   python -c "from py_vapid import Vapid; v=Vapid(); print('PUBLIC_KEY=' + v.public_key); print('PRIVATE_KEY=' + v.private_key)"
+   ```
+2. Add to `.env`:
+   ```ini
+   PUSH_ENABLED=1
+   VAPID_PUBLIC_KEY=<your-public-key>
+   VAPID_PRIVATE_KEY=<your-private-key>
+   VAPID_SUBJECT=mailto:you@yourdomain.com
+   ```
+3. Restart the app.
+4. Open **Owner Dashboard → Push Notifications**.
+5. Click **Enable Notifications on This Device** and grant browser permission.
+6. Use **Send Test** to verify delivery.
+
+### What triggers notifications
+
+| Event | Notification sent to owner |
+|---|---|
+| Customer books online | ✅ New Table Booking |
+| Customer cancels online | ✅ Booking Cancelled |
+| Owner edits a booking | ✅ Booking Modified |
+| Test button | ✅ Test message |
+
+Notifications work even when the website tab is closed (subject to browser/OS
+support) because they use the W3C Push API with a service worker.
+
+### Managing devices
+
+- **Push Notifications** page lists every registered device.
+- Click **Remove** to stop notifications on a device.
+- Register multiple devices by repeating step 5 on each browser/device.
+
+### Important
+
+- Push requires **HTTPS** in production (service workers need a secure context).
+- `VAPID_PRIVATE_KEY` must never be exposed in frontend code — it is only used
+  by the Flask backend.
+- Expired/inactive subscriptions are cleaned up automatically on failed delivery.
+
+---
+
+## 12. Security notes
 
 - Passwords hashed with `werkzeug` **scrypt**; never stored in plain text.
 - Private cancellation tokens are 256-bit random values; only their SHA-256 hash is stored in the DB.
