@@ -110,7 +110,6 @@ def send_to_subscription(subscription: dict, payload: dict) -> bool:
             subscription_info,
             data=json.dumps(payload),
             vapid_private_key=current_app.config["VAPID_PRIVATE_KEY"],
-            vapid_public_key=current_app.config["VAPID_PUBLIC_KEY"],
             vapid_claims=_vapid_claims(),
             ttl=86400,
         )
