@@ -4,7 +4,7 @@ import io
 import re
 from datetime import datetime
 
-from flask import (Blueprint, Response, current_app, flash, redirect, render_template,
+from flask import (Blueprint, Response, current_app, flash, jsonify, redirect, render_template,
                    request, send_file, session, url_for)
 
 import db
@@ -355,6 +355,75 @@ def settings():
         return redirect(url_for("admin.settings"))
     return render_template("dashboard/settings.html", active_page="settings",
                            whatsapp_live=notifications.is_live_mode())
+
+
+@bp.route("/push/subscriptions")
+@owner_required
+def push_subscriptions():
+    from services import push as push_svc
+
+    subs = push_svc.list_subscriptions(session["admin_id"])
+    return render_template("dashboard/push_subscriptions.html",
+                           subscriptions=subs,
+                           push_enabled=push_svc.is_enabled(),
+                           vapid_available=push_svc.vapid_available(),
+                           vapid_public_key=current_app.config.get("VAPID_PUBLIC_KEY", ""),
+                           active_page="push")
+
+
+@bp.route("/push/subscribe", methods=["POST"])
+@owner_required
+def push_subscribe():
+    from services import push as push_svc
+
+    data = request.get_json(silent=True) or {}
+    endpoint = data.get("endpoint")
+    p256dh = data.get("p256dh")
+    auth = data.get("auth")
+    device_name = data.get("deviceName") or "Device"
+    user_agent = request.headers.get("User-Agent")
+    if not endpoint or not p256dh or not auth:
+        return jsonify(error="Missing subscription fields."), 400
+    try:
+        push_svc.save_subscription(session["admin_id"], endpoint, p256dh, auth,
+                                   device_name, user_agent)
+        return jsonify(message="Subscription saved."), 201
+    except Exception as exc:
+        db.get_db().rollback()
+        return jsonify(error=str(exc)), 500
+
+
+@bp.route("/push/unsubscribe/<int:sub_id>", methods=["POST"])
+@owner_required
+def push_unsubscribe(sub_id):
+    from services import push as push_svc
+
+    push_svc.remove_subscription(session["admin_id"], sub_id)
+    flash("Push subscription removed.", "success")
+    return redirect(url_for("admin.settings"))
+
+
+@bp.route("/push/test", methods=["GET", "POST"])
+@owner_required
+def push_test():
+    from services import push as push_svc
+
+    if not push_svc.is_enabled():
+        flash("Push notifications are not enabled. Set PUSH_ENABLED=1 and VAPID keys in .env.", "danger")
+        return redirect(url_for("admin.settings"))
+    if not push_svc.vapid_available():
+        flash("VAPID keys are not configured. Add VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY to .env.", "danger")
+        return redirect(url_for("admin.settings"))
+    try:
+        ok = push_svc.send_test_push(session["admin_id"])
+        if ok:
+            flash("Test push notification sent to all registered devices.", "success")
+        else:
+            flash("No active push subscriptions found. Subscribe first.", "warning")
+    except Exception as exc:
+        db.get_db().rollback()
+        flash(f"Push test failed: {exc}", "danger")
+    return redirect(url_for("admin.settings"))
 
 
 @bp.route("/backup")
