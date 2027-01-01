@@ -8,10 +8,8 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(self.clients.claim());
 });
 
-// Pass all requests directly to network (no caching) to avoid interfering with API calls
-self.addEventListener("fetch", (event) => {
-  event.respondWith(fetch(event.request));
-});
+// Do NOT intercept fetch at all - let all requests go directly to network
+// This prevents any interference with API calls like /owner/push/subscribe
 
 self.addEventListener("push", (event) => {
   const options = {
@@ -20,6 +18,7 @@ self.addEventListener("push", (event) => {
     badge: "/static/images/logo.jpeg",
     vibrate: [100, 50, 100],
     requireInteraction: false,
+    data: {},
     actions: [
       { action: "open", title: "View Bookings" },
       { action: "close", title: "Dismiss" },
